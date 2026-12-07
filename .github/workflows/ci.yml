@@ -1,26 +1,41 @@
-name: Worth Skill Pack CI
-on: [push, pull_request]
-
-jobs:
-  validate:
-    strategy:
-      matrix:
-        os: [ubuntu-latest, windows-latest, macos-15]
-    runs-on: ${{ matrix.os }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Check worth invariants & line budgets
-        run: node scripts/check-worth-invariants.mjs
-      - name: Validate Agent Skills spec (skills-ref)
+- name: Validate Agent Skills spec (skills-ref)
+        shell: bash
         run: |
           python -m pip install --upgrade pip
           python -m pip install skills-ref
-          skills-ref validate .agents/skills/worth
-          skills-ref validate .agents/skills/worth-audit
-          skills-ref validate .agents/skills/worth-review
+          python - <<'PY'
+          import shutil, subprocess, sys
+          from importlib.metadata import distribution
+          from pathlib import Path
+
+          skills = [
+              ".agents/skills/worth",
+              ".agents/skills/worth-audit",
+              ".agents/skills/worth-review",
+          ]
+
+          eps = [
+              ep for ep in distribution("skills-ref").entry_points
+              if ep.group == "console_scripts"
+          ]
+          if eps:
+              cli = eps[0].name
+              exe = shutil.which(cli) or cli
+              print(f"Using console script from skills-ref: {cli} ({exe})")
+              for skill in skills:
+                  subprocess.run([exe, "validate", skill], check=True)
+          else:
+              import skills_ref
+              failed = False
+              for skill in skills:
+                  problems = skills_ref.validate(Path(skill))
+                  if problems:
+                      failed = True
+                      print(f"FAILED {skill}:")
+                      for p in problems:
+                          print(f"  - {p}")
+                  else:
+                      print(f"VALID {skill}")
+              if failed:
+                  sys.exit(1)
+          PY
