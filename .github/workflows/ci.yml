@@ -9,9 +9,9 @@
           from pathlib import Path
 
           skills = [
-              ".agents/skills/worth",
-              ".agents/skills/worth-audit",
-              ".agents/skills/worth-review",
+              "skills/worth",
+              "skills/worth-audit",
+              "skills/worth-review",
           ]
 
           eps = [
