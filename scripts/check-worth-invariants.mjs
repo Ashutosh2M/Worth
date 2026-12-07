@@ -11,7 +11,7 @@ const REQUIRED_AGENTS_PHRASES = [
   "worth-defer:",
   "Not checked / Risks:",
 ];
-const MAX_LINES = { "AGENTS.md": 35, ".agents/skills/worth/SKILL.md": 75 };
+const MAX_LINES = { "AGENTS.md": 35, "skills/worth/SKILL.md": 75 };
 
 const errors = [];
 const read = (p) => readFileSync(p, "utf8").replace(/\r\n/g, "\n");
@@ -43,7 +43,7 @@ for (const phrase of REQUIRED_AGENTS_PHRASES) {
 }
 
 // 2. Check exact 3 skills (no stray dirs, no scripts/ inside skills)
-const skillRoot = ".agents/skills";
+const skillRoot = "skills";
 const actualDirs = readdirSync(skillRoot, { withFileTypes: true })
   .filter((d) => d.isDirectory())
   .map((d) => d.name)
