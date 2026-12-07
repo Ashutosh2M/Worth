@@ -241,6 +241,10 @@ python -m pip install skills-ref
 python -c "import skills_ref, sys; from pathlib import Path; errs = [f'{s}: {p}' for s in ('skills/worth', 'skills/worth-audit', 'skills/worth-review') for p in skills_ref.validate(Path(s))]; sys.exit('\n'.join(errs) or 0)"
 ```
 
+## Acknowledgments
+
+Skill structure, ordered-ladder discipline, and multi-arm evaluation methodology inspired by [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail).
+
 ## Author & License
 
 Created by **Ashutosh Merwade** — [github.com/Ashutosh2M/Worth](https://github.com/Ashutosh2M/Worth)
