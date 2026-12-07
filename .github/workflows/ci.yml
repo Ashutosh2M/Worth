@@ -12,11 +12,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - name: Check worth invariants & line budgets
         run: node scripts/check-worth-invariants.mjs
       - name: Validate Agent Skills spec (skills-ref)
         run: |
-          python3 -m pip install --quiet skills-ref || python -m pip install --quiet skills-ref
+          python -m pip install --upgrade pip
+          python -m pip install skills-ref
           skills-ref validate .agents/skills/worth
           skills-ref validate .agents/skills/worth-audit
           skills-ref validate .agents/skills/worth-review
