@@ -1,0 +1,22 @@
+name: Worth Skill Pack CI
+on: [push, pull_request]
+
+jobs:
+  validate:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-15]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check worth invariants & line budgets
+        run: node scripts/check-worth-invariants.mjs
+      - name: Validate Agent Skills spec (skills-ref)
+        run: |
+          python3 -m pip install --quiet skills-ref || python -m pip install --quiet skills-ref
+          skills-ref validate .agents/skills/worth
+          skills-ref validate .agents/skills/worth-audit
+          skills-ref validate .agents/skills/worth-review
